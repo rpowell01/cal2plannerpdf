@@ -228,15 +228,27 @@ def events2notes(self, pdf_file, date2update, event_list):
             # Now insert text in the rectangles. Font "Times" will be used
             # by default. A return code rc < 0 indicates insufficient space
             # (not checked here).
+
             event_count = 0
             for event in event_list:
+                css = (
+                    '* {font-family: tiro;font-size:9px;color:blue}'
+                    + 'hr.dashed {border-top: .5px dashed black;'
+                    + 'background-color: transparent;}'
+                )
                 if len(event_list) > 0:
                     spacing = (box3.bottom_left.y - box3.top_left.y) / len(event_list)
                 else:
                     spacing = 0
                 event_location = box3 + (0, event_count * spacing, 0, 0)
+                if event_count > 0:
+                    hrule = '<hr class="dashed">'
+                else:
+                    hrule = ''
                 if len(event_list) > 1:
-                    event2html = '<p style="text-align: left;">' + event + '</p>'
+                    event2html = (
+                        hrule + '<p style="text-align: left;">' + event + '</p>'
+                    )
                     rc = page.insert_htmlbox(
                         event_location, event2html, css=css, scale_low=0, overlay=True
                     )
@@ -247,15 +259,16 @@ def events2notes(self, pdf_file, date2update, event_list):
                             'box to add event'
                         )
 
-            current_datetime = datetime.datetime.now().strftime('%m/%d/%Y %I:%M %p')
-            css = '* {font-family: tiro;font-size:8px;color:purple}'
-            # # planner_updated_location = box3 + (0, box3.bottom_left.y - 80, 0, 0)
-            # planner_updated_location = box3
-            # planner_updated_location.tl.y = planner_updated_location.bl.y + 10
-            # planner_updated_location.br.y = planner_updated_location.br.y + 10
             planner_updated_location = fitz.Rect(
                 box3.bl.x, box3.bl.y - 5, box3.br.x, box3.br.y + 15
             )
+            shape4 = page.new_shape()  # create Shape
+            shape4.draw_rect(planner_updated_location)  # draw rectangles
+            shape4.finish(width=0.3, color=getColor('red'), fill=getColor('white'))
+            shape4.commit()  # write all stuff to page /Content
+            current_datetime = datetime.datetime.now().strftime('%m/%d/%Y %I:%M %p')
+
+            css = '* {font-family: tiro;font-size:8px;color:purple} '
             rc = page.insert_htmlbox(
                 planner_updated_location,
                 '<p style="text-align: center;">Updated:' + current_datetime + '</p>',
@@ -407,11 +420,18 @@ def events2pdf(self, pdf_file, date2update, event_list):
                 self.update_mb(
                     message_text='Insufficient space in schedule box to add event list'
                 )
-            current_datetime = datetime.datetime.now().strftime('%m/%d/%Y %I:%M %p')
-            css = '* {font-family: tiro;font-size:8px;color:purple}'
+
             planner_updated_location = fitz.Rect(
                 box3.bl.x, box3.bl.y - 5, box3.br.x, box3.br.y + 15
             )
+            shape4 = page.new_shape()  # create Shape
+            shape4.draw_rect(planner_updated_location)  # draw rectangles
+            shape4.finish(width=0.3, color=getColor('red'), fill=getColor('white'))
+            shape4.commit()  # write all stuff to page /Content
+
+            current_datetime = datetime.datetime.now().strftime('%m/%d/%Y %I:%M %p')
+            css = '* {font-family: tiro;font-size:8px;color:purple}'
+
             rc = page.insert_htmlbox(
                 planner_updated_location,
                 '<p style="text-align: center;">Updated:' + current_datetime + '</p>',
